@@ -14,7 +14,7 @@ import logging
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -147,6 +147,10 @@ class OesterreichischePostCoordinator(DataUpdateCoordinator[list[dict]]):
         self._client = client
         self.contents_store = ContentsStore(hass, entry.entry_id)
         self.delivered: list[dict] = []
+        # id(parcel) -> the code the request was made with, so a contents
+        # change can find the stored value for a parcel without a barcode or
+        # whose reported barcode differs from the requested code.
+        self._parcel_codes: dict[int, str] = {}
         # tracking_code -> last successful raw payload, so a transient fetch
         # failure or a not-found blip keeps the parcel visible instead of
         # dropping its sensor. Lives for the integration's lifetime (resets on
@@ -222,6 +226,15 @@ class OesterreichischePostCoordinator(DataUpdateCoordinator[list[dict]]):
         if user_value is not None:
             parcel["contents"] = user_value
         return parcel
+
+    @callback
+    def async_reapply_contents(self) -> None:
+        """Re-read the contents store into the published parcels, without a poll."""
+        for parcel in [*(self.data or []), *self.delivered]:
+            code = self._parcel_codes.get(id(parcel), parcel.get("barcode") or "")
+            parcel["contents"] = None
+            self._apply_contents(parcel, code)
+        self.async_update_listeners()
 
     async def _async_update_data(self) -> list[dict]:
         try:
@@ -316,6 +329,7 @@ class OesterreichischePostCoordinator(DataUpdateCoordinator[list[dict]]):
             )
             for code, raw in raws_by_code.items()
         ]
+        self._parcel_codes = {id(parcel): code for code, parcel in entries}
         active = [parcel for _, parcel in entries if not parcel["delivered"]]
         delivered = [parcel for _, parcel in entries if parcel["delivered"]]
         # Rebuilt fresh from this cycle's data — a code whose payload just
