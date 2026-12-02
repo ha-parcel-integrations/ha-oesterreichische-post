@@ -63,6 +63,7 @@ A custom Home Assistant integration that tracks your [Österreichische Post](htt
   needed. Both Post's own numbers and international UPU codes (`RR123456789AT`)
   work.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 ### Marketplace (recommended)
@@ -77,6 +78,7 @@ Or click the button below to open it directly in the Marketplace:
 ### Manual
 
 Copy `custom_components/oesterreichische_post` into your `config/custom_components/` folder and restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 
