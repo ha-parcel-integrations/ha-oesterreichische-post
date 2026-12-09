@@ -48,8 +48,7 @@ KNOWN_CAPABILITIES = frozenset(
 # the comparison table on the docs site. Keep in lockstep with
 # normalize_parcel() in parcels.py: everything not listed here comes back as a
 # literal None there. Österreichische Post is one of the suite's most
-# complete carriers — it attempts every optional contract field, weight and
-# dimensions included (assumed kg/cm, unverified against a real parcel).
+# complete carriers — it attempts every optional contract field.
 CAPABILITIES = frozenset(
     {"weight", "dimensions", "delivery_window", "pickup_point", "url", "history"}
 )

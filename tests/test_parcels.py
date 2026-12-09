@@ -547,11 +547,10 @@ def test_present_but_null_field_stays_silent(caplog):
     assert "shipper" not in caplog.text
 
 
-def test_assumed_units_self_report_once(caplog):
+def test_weight_and_dimensions_do_not_warn(caplog):
     check_shipment_shape(active_shipment())
-    check_shipment_shape(active_shipment())
-    assert caplog.text.count("kilograms") == 1
-    assert caplog.text.count("centimetres") == 1
+    assert "weight" not in caplog.text
+    assert "dimensions" not in caplog.text
 
 
 def test_pending_placeholder_does_not_warn(caplog):

@@ -301,14 +301,10 @@ def build_history(
     return ordered[-max_events:]
 
 
-# Pre-1.0 self-reporting. The query was built from a live schema dump, so the
-# *field names* are certain — but no real Austrian parcel has ever come back
-# through it, so which fields are actually populated, and in which unit, is not.
-# Both warnings below exist to get that confirmed by the first real user instead
-# of by waiting; remove them once a live parcel has settled it. Keys only, never
-# values — ``shipper`` and the address fields are PII.
+# Pre-1.0 self-reporting for the parts of the payload still unconfirmed; remove
+# each warning once a live parcel has settled it. Keys only, never values —
+# ``shipper`` and the address fields are PII.
 _shape_fields_logged: set[str] = set()
-_units_logged: set[str] = set()
 _eta_shape_logged: set[str] = set()
 
 # Fields we map that a populated shipment is expected to carry. Presence is
@@ -334,23 +330,6 @@ def _warn_missing_field(field: str) -> None:
         "map — the public response may be narrower than the schema advertises. "
         "Please help us confirm it by opening an issue and pasting this line "
         "(redacted diagnostics ideal): %s",
-        field,
-        NEW_ISSUE_URL,
-    )
-
-
-def _warn_assumed_unit(field: str, assumed: str) -> None:
-    """Ask once for confirmation of a unit we assumed rather than saw."""
-    if field in _units_logged:
-        return
-    _units_logged.add(field)
-    _LOGGER.warning(
-        "Österreichische Post reported %s for the first time and we are "
-        "publishing it as %s without ever having confirmed the unit. Please "
-        "help us check it against the parcel's real %s by opening an issue and "
-        "pasting this line: %s",
-        field,
-        assumed,
         field,
         NEW_ISSUE_URL,
     )
@@ -388,10 +367,6 @@ def check_shipment_shape(raw: dict) -> None:
     for field in _EXPECTED_FIELDS:
         if field not in raw:
             _warn_missing_field(field)
-    if raw.get("weight") is not None:
-        _warn_assumed_unit("weight", "kilograms")
-    if raw.get("dimensions"):
-        _warn_assumed_unit("dimensions", "centimetres")
 
 
 def tracking_url(tracking_code: str | None) -> str | None:
@@ -613,8 +588,8 @@ def normalize_parcel(raw: dict, *, include_history: bool = False) -> dict:
       stays so after collection. ``pickup_point`` is Post's raw ``branchkey``
       while ``pickup`` is set. Resolving it to a branch name needs a second
       keyless call and is deliberately not made yet.
-    * ``weight`` (kg) and ``dimensions`` (cm) are assumed units — see
-      :func:`check_shipment_shape`.
+    * ``weight`` is in kilograms and ``dimensions`` in centimetres, as Post
+      sends them.
     """
     check_shipment_shape(raw)
 

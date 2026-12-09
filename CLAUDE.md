@@ -56,11 +56,10 @@ the account-based surface behind Azure AD B2C. Do not duplicate them here.
   read as `registered`). `_newest_event` now picks by timestamp rather than by
   position, for both the status and `delivered_at`, and falls back to the last
   qualifying event in wire order when a stamp will not parse.
-- **Weight and dimensions are real, the units are still assumed.** Both
-  parcels carried them (0.45 kg / 35×31×7 and 0.1 kg / 13×13×5 on the
-  assumed units), so the fields exist — but nothing in the payload names a
-  unit, and the `text` string is built by this integration, not by Post. The
-  unit warnings stay until someone weighs a parcel.
+- **Weight is kilograms, dimensions are centimetres.** Nothing in the payload
+  names a unit; a user confirmed both against a real parcel (1.35 kg,
+  86×13×8 cm) on 2026-12-09. The `text` string is built by this integration,
+  not by Post.
 - **No delivery time window has been seen yet.** `estimatedDelivery` was `null`
   on both parcels and `estimatedDeliveryDate` is display text with no year
   (`"Tuesday, 11/08"`, or `"No estimated delivery date available"`), so
@@ -102,10 +101,9 @@ the account-based surface behind Azure AD B2C. Do not duplicate them here.
 - **`DELIVERY_PARKED` counts as delivered** and `DELIVERY_INTERUPTED` keeps
   Post's own typo — both come from the app's own logic, not from inference.
 - **Pre-1.0 self-reporting** (`check_shipment_shape` + `_UNCERTAIN_STATUSES`):
-  two real Austrian parcels have been captured but neither settled the units or
-  the remaining vocabulary, so a populated shipment missing a mapped field (`status`/`estimatedDelivery`/
-  `shipper`/`weight`/`dimensions`), the first sighting of a `weight` or
-  `dimensions` value (units **assumed** kg/cm), and the first sighting of
+  real parcels have not yet settled the remaining vocabulary, so a populated
+  shipment missing a mapped field (`status`/`estimatedDelivery`/
+  `shipper`/`weight`/`dimensions`) and the first sighting of
   `ALLES_POST` or `NOTIFIED` each log a one-shot WARNING with the issue link —
   **keys only, no values** (`shipper` and the address fields are PII).
   Presence is by key, so a present-but-null field stays silent. The pending
