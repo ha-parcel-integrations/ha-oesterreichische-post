@@ -13,16 +13,6 @@
 
 A custom Home Assistant integration that tracks your [Österreichische Post](https://www.post.at) (Austrian Post) parcels. No account and no API key are needed — you enter the tracking number yourself, just like on the Post website.
 
-> ⚠️ **Pre-1.0 release.** Real Austrian parcels have now been tracked, but one
-> thing is still open: whether `ALLES_POST` and `NOTIFIED` land in the right
-> canonical status.
->
-> Each of those logs a one-shot warning with a ready-made issue link the first
-> time a real parcel hits it, and an unmapped status reports **`unknown`**
-> rather than a wrong one. If you see one,
-> [please report it](https://github.com/ha-parcel-integrations/ha-oesterreichische-post/issues/new?template=unrecognised_status.yml)
-> — that is what finishes this integration.
-
 ## Contents
 
 - [Features](#features)
