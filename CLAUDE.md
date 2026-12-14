@@ -18,7 +18,7 @@ you act in one of these areas:
 |---|---|
 | touch entities, sensors, config/options flow, coordinator, diagnostics, translations | *Home Assistant developer docs* (its table points on to the canonical HA page — don't rely on memory) |
 | add/rename a parcel field, a `ParcelStatus`, or a bus event; change the sort/first-refresh; touch unmapped-status logging | *Parcel contract* — exact key set, units, sort, events + suppression; `test_parcels.py::test_normalize_publishes_exactly_the_canonical_keys` guards the key set |
-| ship anything while below 1.0.0 (unconfirmed data) | *Pre-1.0 releases* — one-shot WARNINGs for every guessed shape/code |
+| ship anything that rests on unconfirmed data | *Unconfirmed data* — one-shot WARNINGs for every guessed shape/code |
 | consider "fixing" a lint/pattern the skill flags (poll interval, inline client, sync requests) | *Deliberate skill divergences* — likely intentional, don't re-flag |
 | commit, bump, tag, release, or write release notes; add a feature without a test | *Workflow / Commits / Versioning / Testing* |
 
@@ -100,7 +100,7 @@ the account-based surface behind Azure AD B2C. Do not duplicate them here.
   parcel.
 - **`DELIVERY_PARKED` counts as delivered** and `DELIVERY_INTERUPTED` keeps
   Post's own typo — both come from the app's own logic, not from inference.
-- **Pre-1.0 self-reporting** (`check_shipment_shape` + `_UNCERTAIN_STATUSES`):
+- **Self-reporting** (`check_shipment_shape` + `_UNCERTAIN_STATUSES`):
   real parcels have not yet settled the remaining vocabulary, so a populated
   shipment missing a mapped field (`status`/`estimatedDelivery`/
   `shipper`/`weight`/`dimensions`) and the first sighting of

@@ -8,7 +8,7 @@ trivially unit-testable without spinning up HA.
 
 Carrier-specific here: :data:`_STATUS_MAP`, the camelCase → ``UPPER_SNAKE``
 state-key normaliser, :func:`normalize_parcel`, the ETA window builder and the
-pre-1.0 self-reporting warnings. Everything else — the sort contract, the
+self-reporting warnings. Everything else — the sort contract, the
 delivered filter, the one-shot warning for unmapped statuses — is suite-wide
 machinery and should be left alone.
 """
@@ -97,7 +97,7 @@ _STATUS_MAP: dict[str, ParcelStatus] = {
     "NOT_REACHABLE": ParcelStatus.PROBLEM,
 }
 
-# Pre-1.0: two rows above are reasoned from the vocabulary rather than seen on a
+# Two rows above are reasoned from the vocabulary rather than seen on a
 # real parcel. ``ALLES_POST`` is Post's own bundling product and ``NOTIFIED``
 # could equally mean "collection notice sent" (pickup) or "attempted delivery"
 # (problem). Both are mapped, and both self-report the first time a real parcel
@@ -301,7 +301,7 @@ def build_history(
     return ordered[-max_events:]
 
 
-# Pre-1.0 self-reporting for the parts of the payload still unconfirmed; remove
+# Self-reporting for the parts of the payload still unconfirmed; remove
 # each warning once a live parcel has settled it. Keys only, never values —
 # ``shipper`` and the address fields are PII.
 _shape_fields_logged: set[str] = set()
@@ -388,7 +388,7 @@ def combine_date_time(date_part: Any, time_part: Any) -> str | None:
     parseable, so a reshaped time field degrades to a date rather than losing
     the ETA entirely.
 
-    Pre-1.0: that degradation is otherwise **silent** — the user would just see
+    That degradation is otherwise **silent** — the user would just see
     a window pinned to midnight — so a time we cannot use self-reports once. The
     exact shape of these two fields has never been seen on a real parcel.
     """
